@@ -3,8 +3,20 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
 const app = express();
-app.use(cors());
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
