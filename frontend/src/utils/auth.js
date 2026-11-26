@@ -52,6 +52,25 @@ export const getUserId = () => {
 };
 
 /**
+ * Get stored user profile object
+ * @returns {object|null}
+ */
+export const getCurrentUser = () => {
+  try {
+    const userStr = localStorage.getItem('user');
+    if (userStr) return JSON.parse(userStr);
+  } catch (e) {
+    console.error('Error parsing user from localStorage:', e);
+  }
+  const token = localStorage.getItem('token');
+  if (token) {
+    const decoded = decodeToken(token);
+    return decoded ? { id: decoded.userId, role: decoded.role } : null;
+  }
+  return null;
+};
+
+/**
  * Check if user is authenticated
  * @returns {boolean} - True if user has valid token
  */
@@ -91,4 +110,5 @@ export const isUser = () => {
 export const logout = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
+  localStorage.removeItem('dailyMeals');
 };

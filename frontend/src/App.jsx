@@ -5,12 +5,15 @@ import {
   Navigate,
 } from "react-router-dom";
 import { SnackbarProvider } from "notistack";
-import Login from "./components/Login";
-import Signup from "./components/Signup";
-import Dashboard from "./components/Dashboard";
-import AdminDashboard from "./components/AdminDashboard";
-import FoodOrdering from "./components/FoodOrdering";
-import MenuManagement from "./components/MenuManagement";
+import Login from "./components/auth/Login";
+import Signup from "./components/auth/Signup";
+import Home from "./components/user/Home";
+import Breakfast from "./components/user/Breakfast";
+import Lunch from "./components/user/Lunch";
+import Dinner from "./components/user/Dinner";
+import AdminDashboard from "./components/admin/AdminDashboard";
+import MenuManagement from "./components/admin/MenuManagement";
+import OrdersManagement from "./components/admin/OrdersManagement";
 import { isAuthenticated, getUserRole } from "./utils/auth";
 import "./App.css";
 
@@ -20,15 +23,15 @@ const ProtectedRoute = ({ children, requiredRole = null }) => {
   const userRole = getUserRole();
 
   if (!authenticated) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   // If a specific role is required and user doesn't have it, redirect based on their actual role
   if (requiredRole && userRole !== requiredRole) {
     if (userRole === "admin") {
-      return <Navigate to="/admin" />;
+      return <Navigate to="/admin" replace />;
     } else {
-      return <Navigate to="/home" />;
+      return <Navigate to="/home" replace />;
     }
   }
 
@@ -41,21 +44,15 @@ const RoleBasedRedirect = () => {
   const userRole = getUserRole();
 
   if (!authenticated) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   if (userRole === "admin") {
-    return <Navigate to="/admin" />;
+    return <Navigate to="/admin" replace />;
   } else {
-    return <Navigate to="/home" />;
+    return <Navigate to="/home" replace />;
   }
 };
-
-import Home from "./components/Home";
-import Breakfast from "./components/Breakfast";
-import Lunch from "./components/Lunch";
-import Dinner from "./components/Dinner";
-import OrdersManagement from "./components/OrdersManagement";
 
 function App() {
   return (
@@ -65,20 +62,20 @@ function App() {
         vertical: "top",
         horizontal: "right",
       }}
-      autoHideDuration={4000}
+      autoHideDuration={3500}
     >
       <Router>
-        <div className="App">
+        <div className="min-h-screen bg-slate-50 text-slate-800 selection:bg-indigo-500 selection:text-white">
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<RoleBasedRedirect />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
 
-            {/* Protected Routes */}
+            {/* Protected Role Redirects */}
             <Route path="/dashboard" element={<RoleBasedRedirect />} />
 
-            {/* Admin Routes */}
+            {/* Admin Protected Routes */}
             <Route
               path="/admin"
               element={
@@ -104,7 +101,7 @@ function App() {
               }
             />
 
-            {/* User Routes */}
+            {/* Student / User Protected Routes */}
             <Route
               path="/home"
               element={
@@ -137,24 +134,9 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/food-ordering"
-              element={
-                <ProtectedRoute requiredRole="user">
-                  <FoodOrdering />
-                </ProtectedRoute>
-              }
-            />
 
-            {/* Fallback for old dashboard route */}
-            <Route
-              path="/old-dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
+            {/* 404 Catch-All */}
+            <Route path="*" element={<RoleBasedRedirect />} />
           </Routes>
         </div>
       </Router>
